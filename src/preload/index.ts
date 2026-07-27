@@ -1,23 +1,41 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 
-// Custom APIs for renderer
 const api = {
-  getCpuMsg(){
-    return ipcRenderer.invoke('cpu')
-  },
-  getMemoryMsg(){
+  getMemoryMsg() {
     return ipcRenderer.invoke('memory')
   },
-  rClick(){
-    console.log("CLK")
-    ipcRenderer.send('rClick')
+  getNetworkMsg() {
+    return ipcRenderer.invoke('network')
+  },
+  getCpuMsg() {
+    return ipcRenderer.invoke('cpu')
+  },
+  getConfig() {
+    return ipcRenderer.invoke('get-config')
+  },
+  setConfig(partial: Record<string, unknown>) {
+    return ipcRenderer.invoke('set-config', partial)
+  },
+  onConfigUpdated(callback: (config: Record<string, unknown>) => void) {
+    const handler = (_event: Electron.IpcRendererEvent, config: Record<string, unknown>): void =>
+      callback(config)
+    ipcRenderer.on('config-updated', handler)
+    return () => {
+      ipcRenderer.removeListener('config-updated', handler)
+    }
+  },
+  getVersion() {
+    return ipcRenderer.invoke('get-version')
+  },
+  resetPosition() {
+    return ipcRenderer.invoke('reset-position')
+  },
+  showContextMenu() {
+    return ipcRenderer.invoke('show-context-menu')
   }
 }
 
-// Use `contextBridge` APIs to expose Electron APIs to
-// renderer only if context isolation is enabled, otherwise
-// just add to the DOM global.
 if (process.contextIsolated) {
   try {
     contextBridge.exposeInMainWorld('electron', electronAPI)
@@ -26,8 +44,8 @@ if (process.contextIsolated) {
     console.error(error)
   }
 } else {
-  // @ts-ignore (define in dts)
+  // @ts-ignore
   window.electron = electronAPI
-  // @ts-ignore (define in dts)
+  // @ts-ignore
   window.api = api
 }

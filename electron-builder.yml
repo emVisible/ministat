@@ -1,5 +1,5 @@
-appId: com.electron.app
-productName: emmonitor
+appId: com.ministat.app
+productName: MiniStat
 directories:
   buildResources: build
 files:
