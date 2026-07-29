@@ -164,6 +164,13 @@ html, body, #root {
   gap: 2px;
   padding: 5px 10px;
   justify-content: center;
+  overflow: hidden;
+  transition: justify-content 0.2s ease;
+
+  &.hovered {
+    justify-content: flex-end;
+    overflow: visible;
+  }
 }
 
 .cx-row {
@@ -206,4 +213,101 @@ html, body, #root {
   font-size: 0.72em;
   color: var(--sub);
   margin-left: auto;
+}
+
+.tooltip {
+  position: relative;
+  width: 100%;
+  background: var(--bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 10px;
+  padding: 10px 12px 8px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: var(--text);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  animation: tooltip-in 0.25s ease;
+}
+
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tooltip-note {
+  text-align: center;
+  color: var(--sub);
+  font-size: 11px;
+  padding: 4px 0;
+}
+
+.tooltip-section {
+  margin-bottom: 6px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.tooltip-section-header {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  margin-bottom: 2px;
+  text-transform: uppercase;
+
+  &.cpu-h { color: #f59e0b; }
+  &.ram-h { color: var(--ram, #a78bfa); }
+  &.net-h { color: var(--down, #4ade80); }
+}
+
+.tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1px 0;
+  font-size: 11px;
+  line-height: 1.5;
+  animation: row-in 0.3s ease backwards;
+
+  @for $i from 1 through 9 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{$i * 0.04}s;
+    }
+  }
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.tooltip-row-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: 12px;
+  color: var(--text);
+}
+
+.tooltip-row-value {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--sub);
+  font-size: 10px;
 }

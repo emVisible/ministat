@@ -85,6 +85,87 @@ const readBytes = async (): Promise<{ ib: number; ob: number }> => {
 
 export const initNetwork = detectInterface
 
+export interface ProcInfo {
+  pid: number
+  name: string
+  value: number
+}
+
+export interface TopProcesses {
+  cpu: ProcInfo[]
+  ram: ProcInfo[]
+  network: ProcInfo[]
+}
+
+let topProcessesCache: { data: TopProcesses; timestamp: number } | null = null
+const PROC_CACHE_MS = 2000
+
+export const getTopProcesses = async (): Promise<TopProcesses> => {
+  if (topProcessesCache && Date.now() - topProcessesCache.timestamp < PROC_CACHE_MS) {
+    return topProcessesCache.data
+  }
+  const [cpu, ram, network] = await Promise.all([
+    getTopCpuProcs(),
+    getTopRamProcs(),
+    getTopNetworkProcs()
+  ])
+  const result = { cpu, ram, network }
+  topProcessesCache = { data: result, timestamp: Date.now() }
+  return result
+}
+
+const parseProcLine = (line: string, valueIdx: number, convert?: (v: number) => number): ProcInfo | null => {
+  const parts = line.trim().split(/\s+/)
+  if (parts.length < 3) return null
+  const pid = parseInt(parts[0], 10)
+  if (isNaN(pid)) return null
+  const rawVal = parseFloat(parts[valueIdx])
+  if (isNaN(rawVal)) return null
+  const value = convert ? convert(rawVal) : rawVal
+  const rawName = parts.slice(valueIdx + 1).join(' ')
+  const name = rawName.replace(/^.*[/\\]/, '').split(/\s+/)[0].substring(0, 40) || 'unknown'
+  return { pid, name, value }
+}
+
+const getTopCpuProcs = async (): Promise<ProcInfo[]> => {
+  try {
+    const { stdout } = await execAsync('ps -eo pid=,%cpu=,command= -r 2>/dev/null | head -3')
+    return stdout.trim().split('\n').filter(Boolean).map(l => parseProcLine(l, 1)).filter((p): p is ProcInfo => p !== null)
+  } catch {
+    return []
+  }
+}
+
+const getTopRamProcs = async (): Promise<ProcInfo[]> => {
+  try {
+    const { stdout } = await execAsync('ps -eo pid=,rss=,command= | sort -rnk2 | head -3')
+    return stdout.trim().split('\n').filter(Boolean).map(l => parseProcLine(l, 1, v => v / 1024)).filter((p): p is ProcInfo => p !== null)
+  } catch {
+    return []
+  }
+}
+
+const getTopNetworkProcs = async (): Promise<ProcInfo[]> => {
+  try {
+    const { stdout } = await execAsync(
+      "LC_ALL=C lsof -nP -iTCP -sTCP:ESTABLISHED 2>/dev/null | LC_ALL=C awk 'NR>1{c[$1]++} END{for(p in c) print c[p]\"\\t\"p}' | LC_ALL=C sort -rn | head -3",
+      { timeout: 5000, encoding: 'buffer' }
+    )
+    const text = (stdout as Buffer).toString('latin1')
+    return text.trim().split('\n').filter(Boolean).map(line => {
+      const idx = line.indexOf('\t')
+      if (idx === -1) return null
+      const value = parseInt(line.substring(0, idx), 10)
+      const rawName = line.substring(idx + 1)
+      const name = rawName.replace(/[^\x20-\x7E]/g, '').trim().substring(0, 40)
+      if (isNaN(value) || !name) return null
+      return { pid: 0, name, value }
+    }).filter((p): p is ProcInfo => p !== null)
+  } catch {
+    return []
+  }
+}
+
 export const getNetworkSpeed = async (): Promise<NetInfo> => {
   try {
     const { ib, ob } = await readBytes()

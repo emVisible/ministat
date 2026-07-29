@@ -13,6 +13,16 @@ interface NetInfo {
 interface CpuInfo {
   usage: number
 }
+interface ProcInfo {
+  pid: number
+  name: string
+  value: number
+}
+interface TopProcesses {
+  cpu: ProcInfo[]
+  ram: ProcInfo[]
+  network: ProcInfo[]
+}
 interface Config {
   locked: boolean
   updateInterval: number
@@ -80,6 +90,137 @@ function NetBar({ down, up, height }: { down: number; up: number; height?: numbe
     <div className="bar net" style={{ height }}>
       <div className="net-fill-down" style={{ width: `${dw}%` }} />
       <div className="net-fill-up" style={{ width: `${uw}%` }} />
+    </div>
+  )
+}
+
+/* ── Process Tooltip ── */
+
+function ProcessTooltip({ data, loading }: { data: TopProcesses | null; loading: boolean }): JSX.Element {
+  if (loading) {
+    return <div className="tooltip"><div className="tooltip-note">Loading...</div></div>
+  }
+  if (!data || (!data.cpu.length && !data.ram.length && !data.network.length)) {
+    return <div className="tooltip"><div className="tooltip-note">No data available</div></div>
+  }
+  return (
+    <div className="tooltip">
+      {data.cpu.length > 0 && (
+        <div className="tooltip-section">
+          <div className="tooltip-section-header cpu-h">CPU</div>
+          {data.cpu.map((p, i) => (
+            <div key={i} className="tooltip-row">
+              <span className="tooltip-row-name">{p.name}</span>
+              <span className="tooltip-row-value">{p.value.toFixed(1)}%</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {data.ram.length > 0 && (
+        <div className="tooltip-section">
+          <div className="tooltip-section-header ram-h">RAM</div>
+          {data.ram.map((p, i) => (
+            <div key={i} className="tooltip-row">
+              <span className="tooltip-row-name">{p.name}</span>
+              <span className="tooltip-row-value">{p.value >= 1024 ? (p.value / 1024).toFixed(1) + ' GB' : p.value.toFixed(0) + ' MB'}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {data.network.length > 0 && (
+        <div className="tooltip-section">
+          <div className="tooltip-section-header net-h">Network</div>
+          {data.network.map((p, i) => (
+            <div key={i} className="tooltip-row">
+              <span className="tooltip-row-name">{p.name}</span>
+              <span className="tooltip-row-value">{p.value} conn</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ── Complex Widget (with hover tooltip) ── */
+
+function ComplexWidget({
+  config,
+  style,
+  styleClass,
+  cpu,
+  cpuPercent,
+  memPercent,
+  down,
+  up,
+  downStr,
+  upStr,
+  locked
+}: {
+  config: Config
+  style: Record<string, string>
+  styleClass: string
+  cpu: CpuInfo | null
+  cpuPercent: number
+  memPercent: number
+  down: number
+  up: number
+  downStr: string
+  upStr: string
+  locked: boolean
+}): JSX.Element {
+  const [hovered, setHovered] = useState(false)
+  const [topProcs, setTopProcs] = useState<TopProcesses | null>(null)
+  const [loadingProcs, setLoadingProcs] = useState(false)
+
+  useEffect(() => {
+    return window.api.onWidgetHoverChanged((hover: boolean) => {
+      setHovered(hover)
+      if (hover) {
+        setLoadingProcs(true)
+        window.api.getTopProcesses().then(data => {
+          setTopProcs(data)
+          setLoadingProcs(false)
+        }).catch(() => {
+          setTopProcs(null)
+          setLoadingProcs(false)
+        })
+      }
+    })
+  }, [])
+
+  const hoverClass = hovered ? ' hovered' : ''
+
+  return (
+    <div className={styleClass + hoverClass} style={style}>
+      {hovered && <ProcessTooltip data={topProcs} loading={loadingProcs} />}
+      <div className="cx-row">
+        {config.showCPU && cpu && (
+          <>
+            <span className="cx-label">CPU</span>
+            <CpuBar usage={cpuPercent} height={8} />
+            <span className="cx-val">{cpuPercent}%</span>
+          </>
+        )}
+        {config.showRAM && (
+          <>
+            <span className="cx-label">RAM</span>
+            <RamBar percent={memPercent} height={8} />
+            <span className="cx-val">{memPercent}%</span>
+          </>
+        )}
+      </div>
+      <div className="cx-row">
+        {config.showNetwork && (
+          <>
+            <span className="cx-label">NET</span>
+            <NetBar down={down} up={up} height={8} />
+            <span className="cx-val down">↓{downStr}</span>
+            <span className="cx-val up">↑{upStr}</span>
+          </>
+        )}
+      </div>
+      {locked && config.showLockIcon && <span className="lock-icon">🔒</span>}
     </div>
   )
 }
@@ -167,6 +308,25 @@ function App(): JSX.Element {
     locked ? 'locked' : ''
   ].filter(Boolean).join(' ')
 
+  /* ── Complex (with hover tooltip) ── */
+  if (config.widgetStyle === 'complex') {
+    return (
+      <ComplexWidget
+        config={config}
+        style={style}
+        styleClass={styleClass}
+        cpu={cpu}
+        cpuPercent={cpuPercent}
+        memPercent={memPercent}
+        down={down}
+        up={up}
+        downStr={downStr}
+        upStr={upStr}
+        locked={locked}
+      />
+    )
+  }
+
   /* ── Inline (1 row, pure bars) ── */
   if (config.widgetStyle === 'inline') {
     return (
@@ -174,41 +334,6 @@ function App(): JSX.Element {
         {config.showCPU && cpu && <CpuBar usage={cpuPercent} height={8} />}
         {config.showRAM && <RamBar percent={memPercent} height={8} />}
         {config.showNetwork && <span className="net-text">↓{downStr} ↑{upStr}</span>}
-        {locked && config.showLockIcon && <span className="lock-icon">🔒</span>}
-      </div>
-    )
-  }
-
-  /* ── Complex (2 rows, bars + text) ── */
-  if (config.widgetStyle === 'complex') {
-    return (
-      <div className={styleClass} style={style}>
-        <div className="cx-row">
-          {config.showCPU && cpu && (
-            <>
-              <span className="cx-label">CPU</span>
-              <CpuBar usage={cpuPercent} height={8} />
-              <span className="cx-val">{cpuPercent}%</span>
-            </>
-          )}
-          {config.showRAM && (
-            <>
-              <span className="cx-label">RAM</span>
-              <RamBar percent={memPercent} height={8} />
-              <span className="cx-val">{memPercent}%</span>
-            </>
-          )}
-        </div>
-        <div className="cx-row">
-          {config.showNetwork && (
-            <>
-              <span className="cx-label">NET</span>
-              <NetBar down={down} up={up} height={8} />
-              <span className="cx-val down">↓{downStr}</span>
-              <span className="cx-val up">↑{upStr}</span>
-            </>
-          )}
-        </div>
         {locked && config.showLockIcon && <span className="lock-icon">🔒</span>}
       </div>
     )

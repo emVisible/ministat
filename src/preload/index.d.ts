@@ -13,6 +13,18 @@ interface CpuInfo {
   usage: number
   cores: number[]
 }
+interface ProcInfo {
+  pid: number
+  name: string
+  value: number
+}
+
+interface TopProcesses {
+  cpu: ProcInfo[]
+  ram: ProcInfo[]
+  network: ProcInfo[]
+}
+
 interface Config {
   alwaysOnTop: boolean
   locked: boolean
@@ -50,6 +62,8 @@ declare global {
       getVersion: () => Promise<string>
       resetPosition: () => Promise<{ x: number; y: number }>
       showContextMenu: () => Promise<void>
+      getTopProcesses: () => Promise<TopProcesses>
+      onWidgetHoverChanged: (callback: (hovered: boolean) => void) => () => void
     }
   }
 }

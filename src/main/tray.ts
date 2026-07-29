@@ -63,31 +63,33 @@ const buildMenu = (): Menu => {
 }
 
 const createInstance = (): Tray => {
-  let iconPath = join(__dirname, '../../../resources/icon.png')
-  if (!fs.existsSync(iconPath)) {
-    iconPath = join(app.getAppPath(), 'resources/icon.png')
+  const candidates = [
+    join(app.getAppPath() + '.unpacked', 'resources', 'icon.png'),
+    join(__dirname, '../../resources/icon.png'),
+    join(app.getAppPath(), 'resources', 'icon.png'),
+    join(__dirname, '../build/icon.png'),
+    join(__dirname, '../../build/icon.png')
+  ]
+
+  let iconPath = ''
+  for (const p of candidates) {
+    if (fs.existsSync(p)) { iconPath = p; break }
   }
-  console.log('MiniStat: tray icon path =', iconPath, 'exists =', fs.existsSync(iconPath))
 
-  let image: Electron.NativeImage = nativeImage.createEmpty()
-
-  if (fs.existsSync(iconPath)) {
+  let image: Electron.NativeImage
+  if (iconPath) {
     image = nativeImage.createFromPath(iconPath)
-    console.log('MiniStat: loaded icon, empty =', image.isEmpty(), 'size =', image.getSize())
   } else {
-    console.warn('MiniStat: icon file not found at:', iconPath)
-    console.warn('MiniStat: __dirname =', __dirname, 'appPath =', app.getAppPath())
+    image = nativeImage.createEmpty()
   }
 
-  if (process.platform === 'darwin') {
+  if (process.platform === 'darwin' && !image.isEmpty()) {
     image = image.resize({ width: 18, height: 18 })
   }
 
-  console.log('MiniStat: final icon empty =', image.isEmpty(), 'size =', image.getSize())
   const tray = new Tray(image)
   tray.setToolTip('MiniStat')
   tray.setContextMenu(buildMenu())
-  console.log('MiniStat: tray created successfully')
   return tray
 }
 
@@ -99,16 +101,13 @@ export const createTray = (
   _openSettings = openSettings
   try {
     _tray = createInstance()
-    console.log('MiniStat: createTray success, _tray =', !!_tray)
   } catch (e) {
-    console.error('MiniStat: failed to create tray', e)
     _tray = null
   }
   return _tray
 }
 
 export const setTrayVisible = (visible: boolean): void => {
-  console.log('MiniStat: setTrayVisible', visible, '_tray exists =', !!_tray)
   if (visible && !_tray) {
     _tray = createInstance()
   } else if (!visible && _tray) {
@@ -118,10 +117,7 @@ export const setTrayVisible = (visible: boolean): void => {
 }
 
 export const updateTrayStats = (mem: MemInfo, net: NetInfo): void => {
-  if (!_tray) {
-    console.log('MiniStat: updateTrayStats skipped, _tray is null')
-    return
-  }
+  if (!_tray) return
   try {
     const config = getConfig()
     const memPercent = Math.round(mem.usedMemPercentage)

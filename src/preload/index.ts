@@ -33,6 +33,17 @@ const api = {
   },
   showContextMenu() {
     return ipcRenderer.invoke('show-context-menu')
+  },
+  getTopProcesses() {
+    return ipcRenderer.invoke('top-processes')
+  },
+  onWidgetHoverChanged(callback: (hovered: boolean) => void) {
+    const handler = (_event: Electron.IpcRendererEvent, hovered: boolean): void =>
+      callback(hovered)
+    ipcRenderer.on('widget-hover-changed', handler)
+    return () => {
+      ipcRenderer.removeListener('widget-hover-changed', handler)
+    }
   }
 }
 

@@ -1,4 +1,4 @@
-import { app, shell, BrowserWindow, globalShortcut, Menu, ipcMain } from 'electron'
+import { app, shell, BrowserWindow, globalShortcut, Menu, ipcMain, screen } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import './sysInfo'
@@ -10,6 +10,12 @@ let mainWindow: BrowserWindow | null = null
 let settingsWindow: BrowserWindow | null = null
 
 const getMainWindow = (): BrowserWindow | null => mainWindow
+
+const resolveWidgetHeight = (style: string): number => {
+  if (style === 'inline') return 22
+  if (style === 'complex') return 42
+  return 32
+}
 
 const createWindow = (): void => {
   const config = loadConfig()
@@ -145,6 +151,45 @@ app.whenReady().then(async () => {
     menu.popup({ window: win })
   })
 
+  let widgetHovered = false
+
+  const checkHover = (): void => {
+    const win = getMainWindow()
+    if (!win || win.isDestroyed() || !win.isVisible()) {
+      if (widgetHovered) {
+        widgetHovered = false
+        win?.webContents.send('widget-hover-changed', false)
+      }
+      return
+    }
+    const cfg = getConfig()
+    if (cfg.widgetStyle !== 'complex' || cfg.clickThrough) {
+      if (widgetHovered) {
+        widgetHovered = false
+        win.webContents.send('widget-hover-changed', false)
+        const bounds = win.getBounds()
+        win.setBounds({ x: bounds.x, y: bounds.y + 260, width: bounds.width, height: resolveWidgetHeight(cfg.widgetStyle) }, true)
+      }
+      return
+    }
+    const mousePos = screen.getCursorScreenPoint()
+    const bounds = win.getBounds()
+    const inside = mousePos.x >= bounds.x && mousePos.x <= bounds.x + bounds.width &&
+                   mousePos.y >= bounds.y && mousePos.y <= bounds.y + bounds.height
+    if (inside && !widgetHovered) {
+      widgetHovered = true
+      const bounds = win.getBounds()
+      const baseH = resolveWidgetHeight(cfg.widgetStyle)
+      win.setBounds({ x: bounds.x, y: bounds.y - 260, width: bounds.width, height: baseH + 260 }, true)
+      win.webContents.send('widget-hover-changed', true)
+    } else if (!inside && widgetHovered) {
+      widgetHovered = false
+      const bounds = win.getBounds()
+      win.setBounds({ x: bounds.x, y: bounds.y + 260, width: bounds.width, height: resolveWidgetHeight(cfg.widgetStyle) }, true)
+      win.webContents.send('widget-hover-changed', false)
+    }
+  }
+
   globalShortcut.register('CommandOrControl+Shift+M', () => {
     const win = getMainWindow()
     if (!win || win.isDestroyed()) return
@@ -162,13 +207,11 @@ app.whenReady().then(async () => {
     } catch { /* ignore */ }
   }, getConfig().updateInterval)
 
+  setInterval(checkHover, 250)
+
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
-})
-
-app.on('gpu-process-crashed', () => {
-  createTray(getMainWindow, createSettingsWindow)
 })
 
 app.on('will-quit', () => {
