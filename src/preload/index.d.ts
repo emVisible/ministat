@@ -40,6 +40,7 @@ interface Config {
   showCPU: boolean
   showNetwork: boolean
   showTrayIcon: boolean
+  trayShowIcon: boolean
   clickThrough: boolean
   widgetStyle: 'standard' | 'inline' | 'complex'
   accentColor: 'green-blue' | 'monochrome' | 'custom'

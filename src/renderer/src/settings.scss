@@ -18,7 +18,7 @@ body.settings-mode #root {
 }
 
 .settings {
-  max-width: 560px;
+  max-width: 660px;
   margin: 0 auto;
 }
 
@@ -32,7 +32,7 @@ h1 {
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  gap: 32px;
+  gap: 48px;
 }
 
 .col {

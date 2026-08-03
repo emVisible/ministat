@@ -17,6 +17,7 @@ export interface Config {
   showCPU: boolean
   showNetwork: boolean
   showTrayIcon: boolean
+  trayShowIcon: boolean
   clickThrough: boolean
   widgetStyle: 'standard' | 'inline' | 'complex'
   accentColor: 'green-blue' | 'monochrome' | 'custom'
@@ -41,6 +42,7 @@ const defaultConfig: Config = {
   showCPU: true,
   showNetwork: true,
   showTrayIcon: true,
+  trayShowIcon: true,
   clickThrough: false,
   widgetStyle: 'standard',
   accentColor: 'green-blue',

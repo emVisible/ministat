@@ -156,8 +156,13 @@ const getTopNetworkProcs = async (): Promise<ProcInfo[]> => {
       const idx = line.indexOf('\t')
       if (idx === -1) return null
       const value = parseInt(line.substring(0, idx), 10)
+      // lsof escapes non-ASCII bytes (e.g. Chinese process names) as \xHH sequences
       const rawName = line.substring(idx + 1)
-      const name = rawName.replace(/[^\x20-\x7E]/g, '').trim().substring(0, 40)
+      const decoded = Buffer.from(
+        rawName.replace(/\\x([0-9a-fA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16))),
+        'latin1'
+      ).toString('utf8')
+      const name = decoded.replace(/\uFFFD/g, '').trim().substring(0, 40)
       if (isNaN(value) || !name) return null
       return { pid: 0, name, value }
     }).filter((p): p is ProcInfo => p !== null)

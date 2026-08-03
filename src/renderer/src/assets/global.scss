@@ -132,22 +132,13 @@ html, body, #root {
   min-width: 30px;
 }
 
-.net-text,
-.info-text {
+.net-text {
   font-size: 0.6em;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--sub);
   white-space: nowrap;
   flex-shrink: 0;
-}
-
-.widget.standard .std-split {
-  align-items: center;
-}
-
-.widget.inline .info-text {
-  font-size: 0.55em;
 }
 
 .widget.complex .cx-row .cx-label {
@@ -163,12 +154,10 @@ html, body, #root {
 .widget.complex {
   gap: 2px;
   padding: 5px 10px;
-  justify-content: center;
+  justify-content: flex-end;
   overflow: hidden;
-  transition: justify-content 0.2s ease;
 
   &.hovered {
-    justify-content: flex-end;
     overflow: visible;
   }
 }
@@ -207,12 +196,6 @@ html, body, #root {
 
 .cx-val.up {
   color: var(--up, #60a5fa);
-}
-
-.cx-sub {
-  font-size: 0.72em;
-  color: var(--sub);
-  margin-left: auto;
 }
 
 .tooltip {

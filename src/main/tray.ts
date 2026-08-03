@@ -19,6 +19,7 @@ const formatSpeed = (bytesPerSecond: number, unit?: Config['networkUnit']): stri
 let _tray: Tray | null = null
 let _getMainWindow: (() => BrowserWindow | null) | null = null
 let _openSettings: (() => void) | null = null
+let _trayIconShown: boolean | null = null
 
 const buildMenu = (): Menu => {
   const config = getConfig()
@@ -62,34 +63,54 @@ const buildMenu = (): Menu => {
   return Menu.buildFromTemplate(template)
 }
 
-const createInstance = (): Tray => {
-  const candidates = [
-    join(app.getAppPath() + '.unpacked', 'resources', 'icon.png'),
-    join(__dirname, '../../resources/icon.png'),
-    join(app.getAppPath(), 'resources', 'icon.png'),
-    join(__dirname, '../build/icon.png'),
-    join(__dirname, '../../build/icon.png')
+const findResource = (...names: string[]): string => {
+  const roots = [
+    join(app.getAppPath() + '.unpacked', 'resources'),
+    join(__dirname, '../../resources'),
+    join(app.getAppPath(), 'resources')
   ]
-
-  let iconPath = ''
-  for (const p of candidates) {
-    if (fs.existsSync(p)) { iconPath = p; break }
+  for (const name of names) {
+    for (const root of roots) {
+      const p = join(root, name)
+      if (fs.existsSync(p)) return p
+    }
   }
+  return ''
+}
 
-  let image: Electron.NativeImage
-  if (iconPath) {
-    image = nativeImage.createFromPath(iconPath)
-  } else {
-    image = nativeImage.createEmpty()
+const createTrayImage = (): Electron.NativeImage => {
+  if (process.platform === 'darwin') {
+    const iconPath = findResource('icon.png')
+    const image = iconPath ? nativeImage.createFromPath(iconPath) : nativeImage.createEmpty()
+    if (!image.isEmpty()) {
+      const base = image.resize({ width: 16, height: 16 })
+      const retina = image.resize({ width: 32, height: 32 })
+      if (!retina.isEmpty()) base.addRepresentation({ scaleFactor: 2, buffer: retina.toPNG() })
+      return base
+    }
+    return image
   }
+  const iconPath = findResource('icon.png')
+  let image = iconPath ? nativeImage.createFromPath(iconPath) : nativeImage.createEmpty()
+  if (!image.isEmpty()) image = image.resize({ width: 32, height: 32 })
+  return image
+}
 
-  if (process.platform === 'darwin' && !image.isEmpty()) {
-    image = image.resize({ width: 18, height: 18 })
-  }
+const applyTrayIconMode = (tray: Tray): void => {
+  const showIcon = getConfig().trayShowIcon !== false
+  if (showIcon === _trayIconShown) return
+  _trayIconShown = showIcon
+  tray.setImage(showIcon ? createTrayImage() : nativeImage.createEmpty())
+}
+
+const createInstance = (): Tray => {
+  _trayIconShown = null
+  const image = createTrayImage()
 
   const tray = new Tray(image)
   tray.setToolTip('MiniStat')
   tray.setContextMenu(buildMenu())
+  applyTrayIconMode(tray)
   return tray
 }
 
@@ -116,22 +137,26 @@ export const setTrayVisible = (visible: boolean): void => {
   }
 }
 
-export const updateTrayStats = (mem: MemInfo, net: NetInfo): void => {
+export const updateTrayStats = (mem: MemInfo, net: NetInfo, cpu?: { usage: number }): void => {
   if (!_tray) return
   try {
     const config = getConfig()
+    applyTrayIconMode(_tray)
     const memPercent = Math.round(mem.usedMemPercentage)
     const memUsed = (mem.usedMemMb / 1024).toFixed(1)
     const memTotal = (mem.totalMemMb / 1024).toFixed(1)
+    const cpuPercent = cpu ? Math.round(cpu.usage) : 0
     const downStr = formatSpeed(net.down, config.networkUnit)
     const upStr = formatSpeed(net.up, config.networkUnit)
 
+    const cpuLabel = config.showCPU ? `CPU ${cpuPercent}%` : ''
     const memLabel = config.showRAM ? `RAM ${memPercent}% (${memUsed}/${memTotal} GB)` : ''
     const netLabel = config.showNetwork ? `NET ↓${downStr} ↑${upStr}` : ''
-    _tray.setToolTip([memLabel, netLabel].filter(Boolean).join('\n') || 'MiniStat')
+    _tray.setToolTip([cpuLabel, memLabel, netLabel].filter(Boolean).join('\n') || 'MiniStat')
 
     if (process.platform === 'darwin') {
       const parts: string[] = []
+      if (config.showCPU) parts.push(`CPU ${cpuPercent}%`)
       if (config.showRAM) parts.push(`${memPercent}%`)
       if (config.showNetwork) {
         const d = formatSpeed(net.down, config.networkUnit).replace(/\s+\S+$/, '')

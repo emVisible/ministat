@@ -44,7 +44,8 @@ interface Config {
 const poll = (fn: () => Promise<void>, interval: number) => {
   let timer: ReturnType<typeof setTimeout> | null = null
   const loop = async (): Promise<void> => {
-    await fn()
+    /* pause polling while the widget window is hidden (menu bar mode / ⌘⇧M) */
+    if (!document.hidden) await fn()
     timer = setTimeout(loop, interval)
   }
   loop()

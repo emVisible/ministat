@@ -15,6 +15,7 @@ interface Config {
   showCPU: boolean
   showNetwork: boolean
   showTrayIcon: boolean
+  trayShowIcon: boolean
   clickThrough: boolean
   widgetStyle: 'standard' | 'inline' | 'complex'
   accentColor: 'green-blue' | 'monochrome' | 'custom'
@@ -229,6 +230,18 @@ function Settings(): JSX.Element {
                 <option value="G">GB/s</option>
               </select>
             </div>
+            {config.showTrayIcon && config.displayMode !== 'widget' && (
+              <div className="row">
+                <div>
+                  <div className="row-label">Tray Icon</div>
+                  <div className="row-hint">Off: data only</div>
+                </div>
+                <label className="toggle">
+                  <input type="checkbox" checked={config.trayShowIcon} onChange={(e) => upd({ trayShowIcon: e.target.checked })} />
+                  <span className="slider" />
+                </label>
+              </div>
+            )}
             <div className="row">
               <div>
                 <div className="row-label">Refresh Interval</div>
