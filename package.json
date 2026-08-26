@@ -1,10 +1,11 @@
 {
   "name": "ministat",
-  "version": "1.0.0",
+  "version": "1.2.2",
   "description": "Lightweight macOS system monitor — CPU, RAM, Network in your menu bar",
   "main": "./out/main/index.js",
-  "author": "",
-  "homepage": "",
+  "author": "emVisible",
+  "homepage": "https://ministat.vercel.app",
+  "packageManager": "pnpm@10.8.1",
   "scripts": {
     "format": "prettier --write .",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",

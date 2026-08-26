@@ -1,0 +1,6 @@
+node_modules
+out
+dist
+website/dist
+pnpm-lock.yaml
+*.log*

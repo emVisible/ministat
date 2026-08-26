@@ -26,7 +26,7 @@ export const getMemoryInfo = async (): Promise<MemInfo> => {
   return {
     usedMemMb: info.usedMemMb,
     totalMemMb: info.totalMemMb,
-    usedMemPercentage: info.usedMemPercentage
+    usedMemPercentage: info.usedMemPercentage,
   }
 }
 
@@ -34,7 +34,7 @@ let prevCpu: { idle: number; total: number }[] | null = null
 
 export const getCpuInfo = (): CpuInfo => {
   const cpus = os.cpus()
-  const now = cpus.map(c => {
+  const now = cpus.map((c) => {
     const times = c.times
     const total = times.user + times.nice + times.sys + times.idle + times.irq
     return { idle: times.idle, total }
@@ -62,9 +62,7 @@ let prevNet: { ib: number; ob: number; ts: number } | null = null
 
 const detectInterface = async (): Promise<void> => {
   try {
-    const { stdout } = await execAsync(
-      "route -n get default | grep interface | awk '{print $2}'"
-    )
+    const { stdout } = await execAsync("route -n get default | grep interface | awk '{print $2}'")
     const iface = stdout.trim()
     if (iface) defaultIface = iface
   } catch {
@@ -104,11 +102,7 @@ export const getTopProcesses = async (): Promise<TopProcesses> => {
   if (topProcessesCache && Date.now() - topProcessesCache.timestamp < PROC_CACHE_MS) {
     return topProcessesCache.data
   }
-  const [cpu, ram, network] = await Promise.all([
-    getTopCpuProcs(),
-    getTopRamProcs(),
-    getTopNetworkProcs()
-  ])
+  const [cpu, ram, network] = await Promise.all([getTopCpuProcs(), getTopRamProcs(), getTopNetworkProcs()])
   const result = { cpu, ram, network }
   topProcessesCache = { data: result, timestamp: Date.now() }
   return result
@@ -123,14 +117,23 @@ const parseProcLine = (line: string, valueIdx: number, convert?: (v: number) => 
   if (isNaN(rawVal)) return null
   const value = convert ? convert(rawVal) : rawVal
   const rawName = parts.slice(valueIdx + 1).join(' ')
-  const name = rawName.replace(/^.*[/\\]/, '').split(/\s+/)[0].substring(0, 40) || 'unknown'
+  const name =
+    rawName
+      .replace(/^.*[/\\]/, '')
+      .split(/\s+/)[0]
+      .substring(0, 40) || 'unknown'
   return { pid, name, value }
 }
 
 const getTopCpuProcs = async (): Promise<ProcInfo[]> => {
   try {
     const { stdout } = await execAsync('ps -eo pid=,%cpu=,command= -r 2>/dev/null | head -3')
-    return stdout.trim().split('\n').filter(Boolean).map(l => parseProcLine(l, 1)).filter((p): p is ProcInfo => p !== null)
+    return stdout
+      .trim()
+      .split('\n')
+      .filter(Boolean)
+      .map((l) => parseProcLine(l, 1))
+      .filter((p): p is ProcInfo => p !== null)
   } catch {
     return []
   }
@@ -139,7 +142,12 @@ const getTopCpuProcs = async (): Promise<ProcInfo[]> => {
 const getTopRamProcs = async (): Promise<ProcInfo[]> => {
   try {
     const { stdout } = await execAsync('ps -eo pid=,rss=,command= | sort -rnk2 | head -3')
-    return stdout.trim().split('\n').filter(Boolean).map(l => parseProcLine(l, 1, v => v / 1024)).filter((p): p is ProcInfo => p !== null)
+    return stdout
+      .trim()
+      .split('\n')
+      .filter(Boolean)
+      .map((l) => parseProcLine(l, 1, (v) => v / 1024))
+      .filter((p): p is ProcInfo => p !== null)
   } catch {
     return []
   }
@@ -148,24 +156,32 @@ const getTopRamProcs = async (): Promise<ProcInfo[]> => {
 const getTopNetworkProcs = async (): Promise<ProcInfo[]> => {
   try {
     const { stdout } = await execAsync(
-      "LC_ALL=C lsof -nP -iTCP -sTCP:ESTABLISHED 2>/dev/null | LC_ALL=C awk 'NR>1{c[$1]++} END{for(p in c) print c[p]\"\\t\"p}' | LC_ALL=C sort -rn | head -3",
-      { timeout: 5000, encoding: 'buffer' }
+      'LC_ALL=C lsof -nP -iTCP -sTCP:ESTABLISHED 2>/dev/null | LC_ALL=C awk \'NR>1{c[$1]++} END{for(p in c) print c[p]"\\t"p}\' | LC_ALL=C sort -rn | head -3',
+      { timeout: 5000, encoding: 'buffer' },
     )
     const text = (stdout as Buffer).toString('latin1')
-    return text.trim().split('\n').filter(Boolean).map(line => {
-      const idx = line.indexOf('\t')
-      if (idx === -1) return null
-      const value = parseInt(line.substring(0, idx), 10)
-      // lsof escapes non-ASCII bytes (e.g. Chinese process names) as \xHH sequences
-      const rawName = line.substring(idx + 1)
-      const decoded = Buffer.from(
-        rawName.replace(/\\x([0-9a-fA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16))),
-        'latin1'
-      ).toString('utf8')
-      const name = decoded.replace(/\uFFFD/g, '').trim().substring(0, 40)
-      if (isNaN(value) || !name) return null
-      return { pid: 0, name, value }
-    }).filter((p): p is ProcInfo => p !== null)
+    return text
+      .trim()
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => {
+        const idx = line.indexOf('\t')
+        if (idx === -1) return null
+        const value = parseInt(line.substring(0, idx), 10)
+        // lsof escapes non-ASCII bytes (e.g. Chinese process names) as \xHH sequences
+        const rawName = line.substring(idx + 1)
+        const decoded = Buffer.from(
+          rawName.replace(/\\x([0-9a-fA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16))),
+          'latin1',
+        ).toString('utf8')
+        const name = decoded
+          .replace(/\uFFFD/g, '')
+          .trim()
+          .substring(0, 40)
+        if (isNaN(value) || !name) return null
+        return { pid: 0, name, value }
+      })
+      .filter((p): p is ProcInfo => p !== null)
   } catch {
     return []
   }

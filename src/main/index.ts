@@ -64,8 +64,8 @@ const createWindow = (): void => {
     hasShadow: false,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
-      sandbox: false
-    }
+      sandbox: false,
+    },
   })
 
   if (config.clickThrough) {
@@ -106,8 +106,8 @@ const createSettingsWindow = (): void => {
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
-      sandbox: false
-    }
+      sandbox: false,
+    },
   })
 
   settingsWindow.on('closed', () => {
@@ -138,9 +138,7 @@ app.whenReady().then(async () => {
 
   createWindow()
 
-  getMemoryInfo().then((mem) =>
-    getNetworkSpeed().then((net) => updateTrayStats(mem, net, getCpuInfo()))
-  )
+  getMemoryInfo().then((mem) => getNetworkSpeed().then((net) => updateTrayStats(mem, net, getCpuInfo())))
 
   ipcMain.handle('show-context-menu', () => {
     const win = getMainWindow()
@@ -152,7 +150,7 @@ app.whenReady().then(async () => {
         click: () => {
           const updated = saveConfig({ locked: !cfg.locked })
           win.webContents.send('config-updated', updated)
-        }
+        },
       },
       {
         label: cfg.clickThrough ? 'Disable Click-Through' : 'Enable Click-Through',
@@ -164,12 +162,12 @@ app.whenReady().then(async () => {
             win.setIgnoreMouseEvents(false)
           }
           win.webContents.send('config-updated', updated)
-        }
+        },
       },
       { type: 'separator' },
       { label: 'Settings...', click: () => createSettingsWindow() },
       { type: 'separator' },
-      { label: 'Exit', click: () => app.quit() }
+      { label: 'Exit', click: () => app.quit() },
     ])
     menu.popup({ window: win })
   })
@@ -181,7 +179,7 @@ app.whenReady().then(async () => {
     win: BrowserWindow,
     to: { x: number; y: number; width: number; height: number },
     duration = 180,
-    onDone?: () => void
+    onDone?: () => void,
   ): void => {
     if (hoverAnimTimer) {
       clearInterval(hoverAnimTimer)
@@ -214,18 +212,20 @@ app.whenReady().then(async () => {
       widgetHovered = true
       const bounds = win.getBounds()
       const baseH = resolveWidgetHeight(cfg.widgetStyle)
-      animateWidgetBounds(
-        win,
-        { x: bounds.x, y: bounds.y - 260, width: bounds.width, height: baseH + 260 },
-        180,
-        () => win.webContents.send('widget-hover-changed', true)
+      animateWidgetBounds(win, { x: bounds.x, y: bounds.y - 260, width: bounds.width, height: baseH + 260 }, 180, () =>
+        win.webContents.send('widget-hover-changed', true),
       )
     } else {
       if (!widgetHovered) return
       widgetHovered = false
       const bounds = win.getBounds()
       win.webContents.send('widget-hover-changed', false)
-      animateWidgetBounds(win, { x: bounds.x, y: bounds.y + 260, width: bounds.width, height: resolveWidgetHeight(cfg.widgetStyle) })
+      animateWidgetBounds(win, {
+        x: bounds.x,
+        y: bounds.y + 260,
+        width: bounds.width,
+        height: resolveWidgetHeight(cfg.widgetStyle),
+      })
     }
   }
 
@@ -242,8 +242,11 @@ app.whenReady().then(async () => {
     if (cfg.displayMode === 'menubar' || cfg.widgetStyle !== 'complex' || cfg.clickThrough) return
     const mousePos = screen.getCursorScreenPoint()
     const bounds = win.getBounds()
-    const inside = mousePos.x >= bounds.x && mousePos.x <= bounds.x + bounds.width &&
-                   mousePos.y >= bounds.y && mousePos.y <= bounds.y + bounds.height
+    const inside =
+      mousePos.x >= bounds.x &&
+      mousePos.x <= bounds.x + bounds.width &&
+      mousePos.y >= bounds.y &&
+      mousePos.y <= bounds.y + bounds.height
     hoverVotes = inside ? Math.min(hoverVotes + 1, 3) : Math.max(hoverVotes - 1, -3)
     if (hoverVotes === 3 && !widgetHovered) {
       setWidgetExpanded(true)
@@ -257,7 +260,8 @@ app.whenReady().then(async () => {
   globalShortcut.register('CommandOrControl+Shift+M', () => {
     const win = getMainWindow()
     if (!win || win.isDestroyed()) return
-    if (win.isVisible()) win.hide(); else win.show()
+    if (win.isVisible()) win.hide()
+    else win.show()
   })
 
   app.on('browser-window-created', (_, window) => {
@@ -268,7 +272,9 @@ app.whenReady().then(async () => {
     try {
       const [mem, net] = await Promise.all([getMemoryInfo(), getNetworkSpeed()])
       updateTrayStats(mem, net, getCpuInfo())
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }, getConfig().updateInterval)
 
   app.on('activate', () => {

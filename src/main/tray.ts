@@ -26,7 +26,7 @@ const buildMenu = (): Menu => {
   const template: Electron.MenuItemConstructorOptions[] = [
     {
       label: `Style: ${config.widgetStyle === 'standard' ? 'Standard' : config.widgetStyle === 'inline' ? 'Inline' : 'Complex'}`,
-      enabled: false
+      enabled: false,
     },
     { type: 'separator' },
     {
@@ -39,7 +39,7 @@ const buildMenu = (): Menu => {
           win.webContents.send('config-updated', updated)
         }
         if (_tray) _tray.setContextMenu(buildMenu())
-      }
+      },
     },
     {
       label: config.locked ? 'Unlock Position' : 'Lock Position',
@@ -50,15 +50,15 @@ const buildMenu = (): Menu => {
           win.webContents.send('config-updated', getConfig())
         }
         if (_tray) _tray.setContextMenu(buildMenu())
-      }
+      },
     },
     { type: 'separator' },
     {
       label: 'Settings...',
-      click: () => _openSettings?.()
+      click: () => _openSettings?.(),
     },
     { type: 'separator' },
-    { label: 'Exit', click: () => app.quit() }
+    { label: 'Exit', click: () => app.quit() },
   ]
   return Menu.buildFromTemplate(template)
 }
@@ -67,7 +67,7 @@ const findResource = (...names: string[]): string => {
   const roots = [
     join(app.getAppPath() + '.unpacked', 'resources'),
     join(__dirname, '../../resources'),
-    join(app.getAppPath(), 'resources')
+    join(app.getAppPath(), 'resources'),
   ]
   for (const name of names) {
     for (const root of roots) {
@@ -114,10 +114,7 @@ const createInstance = (): Tray => {
   return tray
 }
 
-export const createTray = (
-  getMainWindow: () => BrowserWindow | null,
-  openSettings: () => void
-): Tray | null => {
+export const createTray = (getMainWindow: () => BrowserWindow | null, openSettings: () => void): Tray | null => {
   _getMainWindow = getMainWindow
   _openSettings = openSettings
   try {
@@ -165,5 +162,7 @@ export const updateTrayStats = (mem: MemInfo, net: NetInfo, cpu?: { usage: numbe
       }
       _tray.setTitle('  ' + parts.join('  '))
     }
-  } catch { /* keep current title */ }
+  } catch {
+    /* keep current title */
+  }
 }

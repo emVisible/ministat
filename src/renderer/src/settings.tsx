@@ -27,11 +27,7 @@ interface Config {
 
 const isMac = navigator.userAgent.includes('Mac OS X')
 
-const update = (
-  config: Config | null,
-  setConfig: (c: Config) => void,
-  partial: Record<string, unknown>
-): void => {
+const update = (config: Config | null, setConfig: (c: Config) => void, partial: Record<string, unknown>): void => {
   const winApi = (window as any).api as any
   winApi.setConfig(partial)
   if (config) setConfig({ ...config, ...partial } as Config)
@@ -65,44 +61,43 @@ function Settings(): JSX.Element {
         {/* ── Column 1: Display ── */}
         <div className="col">
           {isWidget && (
-          <div className="section">
-            <div className="section-title">Layout</div>
-            <div className="layout-picker">
-              {(['standard', 'inline', 'complex'] as const).map((style) => (
-                <button
-                  key={style}
-                  className={`layout-btn ${config.widgetStyle === style ? 'active' : ''}`}
-                  onClick={() => upd({ widgetStyle: style })}
-                >
-                  <span className="layout-icon">
-                    {style === 'standard' && (
-                      <svg viewBox="0 0 40 20">
-                        <rect x="0" y="0" width="40" height="8" rx="2" fill="currentColor" opacity="0.4" />
-                        <rect x="0" y="11" width="19" height="7" rx="2" fill="currentColor" opacity="0.6" />
-                        <rect x="21" y="11" width="19" height="7" rx="2" fill="currentColor" opacity="0.6" />
-                      </svg>
-                    )}
-                    {style === 'inline' && (
-                      <svg viewBox="0 0 40 16">
-                        <rect x="0" y="4" width="10" height="8" rx="2" fill="currentColor" opacity="0.4" />
-                        <rect x="13" y="4" width="10" height="8" rx="2" fill="currentColor" opacity="0.6" />
-                        <rect x="26" y="4" width="14" height="8" rx="2" fill="currentColor" opacity="0.6" />
-                      </svg>
-                    )}
-                    {style === 'complex' && (
-                      <svg viewBox="0 0 40 26">
-                        <rect x="0" y="0" width="40" height="10" rx="2" fill="currentColor" opacity="0.4" />
-                        <rect x="0" y="13" width="40" height="11" rx="2" fill="currentColor" opacity="0.6" />
-                      </svg>
-                    )}
-                  </span>
-                  <span className="layout-label">
-                    {style === 'standard' ? 'Standard' : style === 'inline' ? 'Inline' : 'Complex'}
-                  </span>
-                </button>
-              ))}
+            <div className="section">
+              <div className="section-title">Layout</div>
+              <div className="layout-picker">
+                {(['standard', 'inline', 'complex'] as const).map((style) => (
+                  <button
+                    key={style}
+                    className={`layout-btn ${config.widgetStyle === style ? 'active' : ''}`}
+                    onClick={() => upd({ widgetStyle: style })}>
+                    <span className="layout-icon">
+                      {style === 'standard' && (
+                        <svg viewBox="0 0 40 20">
+                          <rect x="0" y="0" width="40" height="8" rx="2" fill="currentColor" opacity="0.4" />
+                          <rect x="0" y="11" width="19" height="7" rx="2" fill="currentColor" opacity="0.6" />
+                          <rect x="21" y="11" width="19" height="7" rx="2" fill="currentColor" opacity="0.6" />
+                        </svg>
+                      )}
+                      {style === 'inline' && (
+                        <svg viewBox="0 0 40 16">
+                          <rect x="0" y="4" width="10" height="8" rx="2" fill="currentColor" opacity="0.4" />
+                          <rect x="13" y="4" width="10" height="8" rx="2" fill="currentColor" opacity="0.6" />
+                          <rect x="26" y="4" width="14" height="8" rx="2" fill="currentColor" opacity="0.6" />
+                        </svg>
+                      )}
+                      {style === 'complex' && (
+                        <svg viewBox="0 0 40 26">
+                          <rect x="0" y="0" width="40" height="10" rx="2" fill="currentColor" opacity="0.4" />
+                          <rect x="0" y="13" width="40" height="11" rx="2" fill="currentColor" opacity="0.6" />
+                        </svg>
+                      )}
+                    </span>
+                    <span className="layout-label">
+                      {style === 'standard' ? 'Standard' : style === 'inline' ? 'Inline' : 'Complex'}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
           )}
 
           <div className="section">
@@ -131,8 +126,18 @@ function Settings(): JSX.Element {
             )}
             {isWidget && config.accentColor === 'custom' && (
               <div className="row color-row">
-                <input type="color" value={config.accentDownColor} onChange={(e) => upd({ accentDownColor: e.target.value })} title="Download" />
-                <input type="color" value={config.accentUpColor} onChange={(e) => upd({ accentUpColor: e.target.value })} title="Upload" />
+                <input
+                  type="color"
+                  value={config.accentDownColor}
+                  onChange={(e) => upd({ accentDownColor: e.target.value })}
+                  title="Download"
+                />
+                <input
+                  type="color"
+                  value={config.accentUpColor}
+                  onChange={(e) => upd({ accentUpColor: e.target.value })}
+                  title="Upload"
+                />
               </div>
             )}
             {isWidget && (
@@ -141,7 +146,14 @@ function Settings(): JSX.Element {
                   <div className="row-label">Opacity</div>
                   <div className="row-hint">{Math.round(config.opacity * 100)}%</div>
                 </div>
-                <input type="range" className="slider-range" min="30" max="100" value={Math.round(config.opacity * 100)} onChange={(e) => upd({ opacity: Number(e.target.value) / 100 })} />
+                <input
+                  type="range"
+                  className="slider-range"
+                  min="30"
+                  max="100"
+                  value={Math.round(config.opacity * 100)}
+                  onChange={(e) => upd({ opacity: Number(e.target.value) / 100 })}
+                />
               </div>
             )}
             {isWidget && (
@@ -163,7 +175,15 @@ function Settings(): JSX.Element {
                   <div className="row-label">Border Radius</div>
                   <div className="row-hint">{config.borderRadius}px</div>
                 </div>
-                <input type="range" className="slider-range" min="4" max="24" step="2" value={config.borderRadius} onChange={(e) => upd({ borderRadius: Number(e.target.value) })} />
+                <input
+                  type="range"
+                  className="slider-range"
+                  min="4"
+                  max="24"
+                  step="2"
+                  value={config.borderRadius}
+                  onChange={(e) => upd({ borderRadius: Number(e.target.value) })}
+                />
               </div>
             )}
           </div>
@@ -199,7 +219,11 @@ function Settings(): JSX.Element {
                 <div className="row-hint">Up / Down speed</div>
               </div>
               <label className="toggle">
-                <input type="checkbox" checked={config.showNetwork} onChange={(e) => upd({ showNetwork: e.target.checked })} />
+                <input
+                  type="checkbox"
+                  checked={config.showNetwork}
+                  onChange={(e) => upd({ showNetwork: e.target.checked })}
+                />
                 <span className="slider" />
               </label>
             </div>
@@ -237,7 +261,11 @@ function Settings(): JSX.Element {
                   <div className="row-hint">Off: data only</div>
                 </div>
                 <label className="toggle">
-                  <input type="checkbox" checked={config.trayShowIcon} onChange={(e) => upd({ trayShowIcon: e.target.checked })} />
+                  <input
+                    type="checkbox"
+                    checked={config.trayShowIcon}
+                    onChange={(e) => upd({ trayShowIcon: e.target.checked })}
+                  />
                   <span className="slider" />
                 </label>
               </div>
@@ -278,7 +306,11 @@ function Settings(): JSX.Element {
                   <div className="row-label">Always on Top</div>
                 </div>
                 <label className="toggle">
-                  <input type="checkbox" checked={config.alwaysOnTop} onChange={(e) => upd({ alwaysOnTop: e.target.checked })} />
+                  <input
+                    type="checkbox"
+                    checked={config.alwaysOnTop}
+                    onChange={(e) => upd({ alwaysOnTop: e.target.checked })}
+                  />
                   <span className="slider" />
                 </label>
               </div>
@@ -290,7 +322,11 @@ function Settings(): JSX.Element {
                   <div className="row-hint">Mouse passes through</div>
                 </div>
                 <label className="toggle">
-                  <input type="checkbox" checked={config.clickThrough} onChange={(e) => upd({ clickThrough: e.target.checked })} />
+                  <input
+                    type="checkbox"
+                    checked={config.clickThrough}
+                    onChange={(e) => upd({ clickThrough: e.target.checked })}
+                  />
                   <span className="slider" />
                 </label>
               </div>
@@ -300,7 +336,11 @@ function Settings(): JSX.Element {
                 <div className="row-label">Launch at Login</div>
               </div>
               <label className="toggle">
-                <input type="checkbox" checked={config.launchAtLogin} onChange={(e) => upd({ launchAtLogin: e.target.checked })} />
+                <input
+                  type="checkbox"
+                  checked={config.launchAtLogin}
+                  onChange={(e) => upd({ launchAtLogin: e.target.checked })}
+                />
                 <span className="slider" />
               </label>
             </div>
@@ -311,7 +351,11 @@ function Settings(): JSX.Element {
                   <div className="row-hint">Show 🔒 indicator</div>
                 </div>
                 <label className="toggle">
-                  <input type="checkbox" checked={config.showLockIcon} onChange={(e) => upd({ showLockIcon: e.target.checked })} />
+                  <input
+                    type="checkbox"
+                    checked={config.showLockIcon}
+                    onChange={(e) => upd({ showLockIcon: e.target.checked })}
+                  />
                   <span className="slider" />
                 </label>
               </div>
@@ -319,16 +363,18 @@ function Settings(): JSX.Element {
           </div>
 
           {isWidget && (
-          <div className="section">
-            <div className="section-title">Window</div>
-            <div className="row">
-              <div>
-                <div className="row-label">Position</div>
-                <div className="row-hint">Reset to default</div>
+            <div className="section">
+              <div className="section-title">Window</div>
+              <div className="row">
+                <div>
+                  <div className="row-label">Position</div>
+                  <div className="row-hint">Reset to default</div>
+                </div>
+                <button className="btn" onClick={() => window.api.resetPosition()}>
+                  Reset
+                </button>
               </div>
-              <button className="btn" onClick={() => window.api.resetPosition()}>Reset</button>
             </div>
-          </div>
           )}
 
           <div className="section">

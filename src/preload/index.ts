@@ -18,8 +18,7 @@ const api = {
     return ipcRenderer.invoke('set-config', partial)
   },
   onConfigUpdated(callback: (config: Record<string, unknown>) => void) {
-    const handler = (_event: Electron.IpcRendererEvent, config: Record<string, unknown>): void =>
-      callback(config)
+    const handler = (_event: Electron.IpcRendererEvent, config: Record<string, unknown>): void => callback(config)
     ipcRenderer.on('config-updated', handler)
     return () => {
       ipcRenderer.removeListener('config-updated', handler)
@@ -38,13 +37,12 @@ const api = {
     return ipcRenderer.invoke('top-processes')
   },
   onWidgetHoverChanged(callback: (hovered: boolean) => void) {
-    const handler = (_event: Electron.IpcRendererEvent, hovered: boolean): void =>
-      callback(hovered)
+    const handler = (_event: Electron.IpcRendererEvent, hovered: boolean): void => callback(hovered)
     ipcRenderer.on('widget-hover-changed', handler)
     return () => {
       ipcRenderer.removeListener('widget-hover-changed', handler)
     }
-  }
+  },
 }
 
 if (process.contextIsolated) {

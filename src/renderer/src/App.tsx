@@ -49,7 +49,9 @@ const poll = (fn: () => Promise<void>, interval: number) => {
     timer = setTimeout(loop, interval)
   }
   loop()
-  return () => { if (timer) clearTimeout(timer) }
+  return () => {
+    if (timer) clearTimeout(timer)
+  }
 }
 
 const formatSpeed = (bytesPerSecond: number, unit?: 'auto' | 'B' | 'K' | 'M' | 'G'): string => {
@@ -99,10 +101,18 @@ function NetBar({ down, up, height }: { down: number; up: number; height?: numbe
 
 function ProcessTooltip({ data, loading }: { data: TopProcesses | null; loading: boolean }): JSX.Element {
   if (loading) {
-    return <div className="tooltip"><div className="tooltip-note">Loading...</div></div>
+    return (
+      <div className="tooltip">
+        <div className="tooltip-note">Loading...</div>
+      </div>
+    )
   }
   if (!data || (!data.cpu.length && !data.ram.length && !data.network.length)) {
-    return <div className="tooltip"><div className="tooltip-note">No data available</div></div>
+    return (
+      <div className="tooltip">
+        <div className="tooltip-note">No data available</div>
+      </div>
+    )
   }
   return (
     <div className="tooltip">
@@ -123,7 +133,9 @@ function ProcessTooltip({ data, loading }: { data: TopProcesses | null; loading:
           {data.ram.map((p, i) => (
             <div key={i} className="tooltip-row">
               <span className="tooltip-row-name">{p.name}</span>
-              <span className="tooltip-row-value">{p.value >= 1024 ? (p.value / 1024).toFixed(1) + ' GB' : p.value.toFixed(0) + ' MB'}</span>
+              <span className="tooltip-row-value">
+                {p.value >= 1024 ? (p.value / 1024).toFixed(1) + ' GB' : p.value.toFixed(0) + ' MB'}
+              </span>
             </div>
           ))}
         </div>
@@ -156,7 +168,7 @@ function ComplexWidget({
   up,
   downStr,
   upStr,
-  locked
+  locked,
 }: {
   config: Config
   style: Record<string, string>
@@ -179,13 +191,16 @@ function ComplexWidget({
       setHovered(hover)
       if (hover) {
         setLoadingProcs(true)
-        window.api.getTopProcesses().then(data => {
-          setTopProcs(data)
-          setLoadingProcs(false)
-        }).catch(() => {
-          setTopProcs(null)
-          setLoadingProcs(false)
-        })
+        window.api
+          .getTopProcesses()
+          .then((data) => {
+            setTopProcs(data)
+            setLoadingProcs(false)
+          })
+          .catch(() => {
+            setTopProcs(null)
+            setLoadingProcs(false)
+          })
       }
     })
   }, [])
@@ -255,7 +270,9 @@ function App(): JSX.Element {
       try {
         const cpu = await window.api.getCpuMsg()
         if (cpu) setCpu(cpu)
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     }, config.updateInterval)
   }, [config?.updateInterval])
 
@@ -263,13 +280,12 @@ function App(): JSX.Element {
     if (!config) return
     return poll(async () => {
       try {
-        const [mem, net] = await Promise.all([
-          window.api.getMemoryMsg(),
-          window.api.getNetworkMsg()
-        ])
+        const [mem, net] = await Promise.all([window.api.getMemoryMsg(), window.api.getNetworkMsg()])
         setMemory(mem)
         setNetwork(net)
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     }, config.updateInterval)
   }, [config?.updateInterval])
 
@@ -299,15 +315,10 @@ function App(): JSX.Element {
   const style: Record<string, string> = {
     opacity: String(config.opacity),
     fontSize: config.fontSize + 'px',
-    ...cssVars
+    ...cssVars,
   }
 
-  const styleClass = [
-    'widget',
-    config.theme,
-    config.widgetStyle,
-    locked ? 'locked' : ''
-  ].filter(Boolean).join(' ')
+  const styleClass = ['widget', config.theme, config.widgetStyle, locked ? 'locked' : ''].filter(Boolean).join(' ')
 
   /* ── Complex (with hover tooltip) ── */
   if (config.widgetStyle === 'complex') {
@@ -334,7 +345,11 @@ function App(): JSX.Element {
       <div className={styleClass} style={style}>
         {config.showCPU && cpu && <CpuBar usage={cpuPercent} height={8} />}
         {config.showRAM && <RamBar percent={memPercent} height={8} />}
-        {config.showNetwork && <span className="net-text">↓{downStr} ↑{upStr}</span>}
+        {config.showNetwork && (
+          <span className="net-text">
+            ↓{downStr} ↑{upStr}
+          </span>
+        )}
         {locked && config.showLockIcon && <span className="lock-icon">🔒</span>}
       </div>
     )
@@ -346,7 +361,11 @@ function App(): JSX.Element {
       {config.showCPU && cpu && <CpuBar usage={cpuPercent} height={8} />}
       <div className="std-split">
         {config.showRAM && <RamBar percent={memPercent} height={8} />}
-        {config.showNetwork && <span className="net-text">↓{downStr} ↑{upStr}</span>}
+        {config.showNetwork && (
+          <span className="net-text">
+            ↓{downStr} ↑{upStr}
+          </span>
+        )}
       </div>
       {locked && config.showLockIcon && <span className="lock-icon">🔒</span>}
     </div>

@@ -49,7 +49,7 @@ const defaultConfig: Config = {
   accentDownColor: '#4ade80',
   accentUpColor: '#60a5fa',
   borderRadius: 12,
-  networkUnit: 'M'
+  networkUnit: 'M',
 }
 
 let config: Config = { ...defaultConfig }
@@ -76,7 +76,7 @@ export const getConfig = (): Config => ({ ...config })
 
 export const registerConfigIPC = (
   getMainWindow: () => BrowserWindow | null,
-  onTrayConfigChanged?: () => void
+  onTrayConfigChanged?: () => void,
 ): void => {
   ipcMain.handle('get-config', () => getConfig())
 
@@ -91,7 +91,8 @@ export const registerConfigIPC = (
       if (partial.clickThrough !== undefined) win.setIgnoreMouseEvents(updated.clickThrough, { forward: true })
       if (partial.windowPosition) win.setPosition(updated.windowPosition.x, updated.windowPosition.y)
       if (partial.displayMode !== undefined) {
-        if (updated.displayMode === 'menubar') win.hide(); else win.show()
+        if (updated.displayMode === 'menubar') win.hide()
+        else win.show()
       }
       if (partial.widgetStyle !== undefined) {
         const h = updated.widgetStyle === 'inline' ? 22 : updated.widgetStyle === 'complex' ? 55 : 46
@@ -100,10 +101,7 @@ export const registerConfigIPC = (
       }
       win.webContents.send('config-updated', updated)
     }
-    if (
-      partial.showTrayIcon !== undefined ||
-      partial.displayMode !== undefined
-    ) {
+    if (partial.showTrayIcon !== undefined || partial.displayMode !== undefined) {
       onTrayConfigChanged?.()
     }
     return updated

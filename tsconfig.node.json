@@ -5,9 +5,7 @@
     "composite": true,
     "types": ["electron-vite/node"],
     "paths": {
-      "@/render*":[
-        "./src/renderer*"
-      ]
+      "@/render*": ["./src/renderer*"]
     }
   }
 }
