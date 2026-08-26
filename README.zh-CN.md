@@ -8,7 +8,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-[![CI](https://github.com/emVisible/ministat/actions/workflows/ci.yml/badge.svg)](https://github.com/emVisible/ministat/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/emVisible/ministat)](https://github.com/emVisible/ministat/releases/latest) [![Platform](https://img.shields.io/badge/platform-macOS-black)](https://github.com/emVisible/ministat/releases/latest)
+[![Release](https://img.shields.io/github/v/release/emVisible/ministat)](https://github.com/emVisible/ministat/releases/latest) [![Platform](https://img.shields.io/badge/platform-macOS-black)](https://github.com/emVisible/ministat/releases/latest)
 
 [下载](https://github.com/emVisible/ministat/releases/latest) · [官网](https://ministat.vercel.app)
 

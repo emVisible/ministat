@@ -1,10 +1,14 @@
 {
   "name": "ministat",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Lightweight macOS system monitor — CPU, RAM, Network in your menu bar",
   "main": "./out/main/index.js",
   "author": "emVisible",
   "homepage": "https://ministat.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/emVisible/ministat.git"
+  },
   "packageManager": "pnpm@10.8.1",
   "scripts": {
     "format": "prettier --write .",
