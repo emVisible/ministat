@@ -32,23 +32,23 @@
 .hero-stage {
   position: relative;
   width: min(920px, 94vw);
-  height: clamp(300px, 46vh, 440px);
-  display: grid;
-  place-items: center;
+  height: clamp(240px, 38vh, 340px);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 5vw, 64px);
 }
 
 .wordmark {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: clamp(4rem, 15vw, 10.5rem);
+  font-size: clamp(4rem, 9vw, 7.5rem);
   font-weight: 700;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.03em;
   line-height: 1;
   user-select: none;
   pointer-events: none;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .wm-mask {
@@ -484,7 +484,14 @@
 
 @media (max-width: 720px) {
   .hero-stage {
-    height: clamp(240px, 38vh, 330px);
+    flex-direction: column;
+    gap: 16px;
+    height: auto;
+    min-height: 280px;
+  }
+
+  .wordmark {
+    font-size: clamp(3rem, 14vw, 5rem);
   }
 
   .drag-tag {
