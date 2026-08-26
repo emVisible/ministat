@@ -42,12 +42,13 @@
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: clamp(4.2rem, 16vw, 12.5rem);
+  font-size: clamp(4rem, 15vw, 10.5rem);
   font-weight: 700;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.015em;
   line-height: 1;
   user-select: none;
   pointer-events: none;
+  white-space: nowrap;
 }
 
 .wm-mask {
